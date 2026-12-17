@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "case_analysis",
+  "type": "object",
+  "required": ["task_type", "case", "confidence"],
+  "additionalProperties": false,
+  "properties": {
+    "task_type": { "const": "case_analysis" },
+    "confidence": { "enum": ["low", "medium", "high"] },
+    "case": {
+      "type": "object",
+      "required": ["title", "summary", "context", "observations", "technical_values", "issues"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "context": {
+          "type": "object",
+          "required": ["location", "date", "people"],
+          "additionalProperties": false,
+          "properties": {
+            "location": { "type": ["string", "null"], "maxLength": 200 },
+            "date": { "type": ["string", "null"], "maxLength": 50 },
+            "people": {
+              "type": "array",
+              "maxItems": 20,
+              "items": { "type": "string", "maxLength": 100 }
+            }
+          }
+        },
+        "observations": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": ["fact", "source_id", "confidence"],
+            "additionalProperties": false,
+            "properties": {
+              "fact": { "type": "string", "minLength": 3, "maxLength": 1000 },
+              "source_id": { "type": "string", "pattern": "^SRC-\\d{8}-[a-z2-9]{6}$" },
+              "confidence": { "enum": ["confirmed", "inferred", "unverified"] }
+            }
+          }
+        },
+        "technical_values": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": ["value", "source_id", "verified"],
+            "additionalProperties": false,
+            "properties": {
+              "value": { "type": "string", "minLength": 1, "maxLength": 500 },
+              "source_id": { "type": "string", "pattern": "^SRC-\\d{8}-[a-z2-9]{6}$" },
+              "verified": { "type": "boolean" }
+            }
+          }
+        },
+        "issues": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": ["issue", "severity", "source_id"],
+            "additionalProperties": false,
+            "properties": {
+              "issue": { "type": "string", "minLength": 3, "maxLength": 1000 },
+              "severity": { "enum": ["info", "warning", "critical"] },
+              "source_id": { "type": "string", "pattern": "^SRC-\\d{8}-[a-z2-9]{6}$" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

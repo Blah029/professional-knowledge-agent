@@ -1,0 +1,5 @@
+#!/bin/sh
+# pk-process — canonical daily entry point (thin wrapper around `pk process`).
+set -eu
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$SCRIPT_DIR/pk" process "$@"

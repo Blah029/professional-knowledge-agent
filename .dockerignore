@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+__pycache__
+*.pyc
+.env
+inbox
+archive
+state
+logs
+staging
+fixtures/out
+LICENSE

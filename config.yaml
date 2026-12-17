@@ -1,0 +1,117 @@
+# Professional Knowledge System — effective configuration
+#
+# Rules:
+# - Paths are relative to this file's directory (the project root) unless absolute.
+# - Unknown keys are rejected by the loader (strict).
+# - Secrets are never stored here. Service credentials come from environment
+#   variables (see .env.example) and are only consumed from Milestone 2/5.
+
+paths:
+  inbox: inbox/incoming
+  processing: inbox/processing
+  rejected: inbox/rejected
+  processed: inbox/processed
+  sources: archive/sources
+  extracted: archive/extracted
+  cases: knowledge/cases
+  patterns: knowledge/patterns
+  playbook: knowledge/playbook
+  projects: knowledge/projects
+  issues: knowledge/issues
+  review: review
+  staging: staging
+  logs: logs
+  database: state/processing.sqlite3
+
+processing:
+  manual_only: true
+  leave_inbox_files_after_success: true
+  max_file_size_mb: 100
+  stable_file_seconds: 3
+  max_sources_per_run: 50
+  max_sources_per_group: 8
+  max_chars_per_source: 20000
+  max_chars_per_task: 60000
+  max_related_cases: 5
+  max_patterns_to_compare: 8
+  task_timeout_seconds: 900
+  max_output_bytes: 200000
+  retry_invalid_json_once: true
+  allow_web_by_default: false
+  parallel_pi_tasks: 1
+  # Re-attempt interrupted tasks automatically at the start of a run.
+  # M2 default: off — interruption is visible in the report and retried
+  # explicitly with `pk tasks retry <id>`.
+  retry_interrupted: false
+
+ocr:
+  enabled: true
+  engine: tesseract
+  languages: eng
+  low_confidence_threshold: 60
+  flag_low_confidence: true
+  technical_value_review_required: true
+
+pi:
+  # Milestone 2: the in-container analysis worker. Pi runs with --no-tools
+  # (no filesystem access); Python owns all state and files.
+  # The adapter must work with whichever model the endpoint currently serves
+  # (models are loaded manually on the host); identity is logged per task.
+  enabled: true
+  execution: container
+  container_name: pi-sandbox
+  project_mount: /workspace
+  endpoint: http://host.docker.internal:8080/v1
+  # Environment variable that overrides `endpoint` when set (dev container:
+  # PK_PI_ENDPOINT=http://10.0.0.1:8080/v1).
+  endpoint_env: PK_PI_ENDPOINT
+  model: null # null = pi default model (settings.json); served model is logged
+  instruct_endpoint: http://host.docker.internal:8000/v1
+  instruct_model_suffix: "-instruct"
+  model_policy: local_only
+  invocation_mode: print_json
+  timeout_seconds: 900
+  max_retries: 1
+  log_served_model: true
+  # Thinking level flag passed to pi. Note: on Qwen3.8 models "off" is a
+  # no-op (thinkingLevelMap maps off->null); cheap tasks use the -instruct
+  # model variant, which disables thinking via request parameters.
+  thinking_level: "off"
+  # Agent-dir overlay: the shared models.json is copied here with only
+  # baseUrl rewritten to `endpoint` (the shared file is never modified).
+  agent_overlay: state/pi-agent-overlay
+  # The shared Pi agent directory (host bind mount, read by the overlay).
+  agent_dir: /root/.pi/agent
+  # pi executable (tests point this at a fake pi).
+  executable: pi
+
+anythingllm:
+  # Inactive until Milestone 5.
+  enabled: false
+  base_url_env: ANYTHINGLLM_BASE_URL
+  api_key_env: ANYTHINGLLM_API_KEY
+  workspaces:
+    cases: workplace-cases
+    patterns: professional-patterns
+    playbook: professional-playbook
+  index_cases_status:
+    - analyzed
+    - reviewed
+  index_patterns_status:
+    - reviewed
+    - active
+  index_playbook_only_if_approved: true
+  verify_after_upload: true
+  destructive_reconciliation_requires_confirmation: true
+
+publication:
+  cases:
+    auto_publish_after_validation: true
+  patterns:
+    require_user_approval: true
+  playbook:
+    require_user_approval: true
+  merges:
+    require_review_below_confidence: high
+  destructive_operations:
+    allowed: false

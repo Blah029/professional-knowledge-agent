@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "grouping",
+  "type": "object",
+  "required": ["task_type", "groups", "unassigned_source_ids"],
+  "additionalProperties": false,
+  "properties": {
+    "task_type": { "const": "grouping" },
+    "groups": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["group_id", "title", "source_ids", "episode", "confidence", "rationale"],
+        "additionalProperties": false,
+        "properties": {
+          "group_id": { "type": "string", "pattern": "^GRP-[a-z0-9][a-z0-9-]{0,40}$" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "source_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^SRC-\\d{8}-[a-z2-9]{6}$" }
+          },
+          "episode": { "enum": ["conversation", "site_visit", "email", "meeting", "other"] },
+          "confidence": { "enum": ["low", "medium", "high"] },
+          "rationale": { "type": "string", "maxLength": 500 }
+        }
+      }
+    },
+    "unassigned_source_ids": {
+      "type": "array",
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^SRC-\\d{8}-[a-z2-9]{6}$" }
+    }
+  }
+}

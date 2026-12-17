@@ -1,0 +1,12 @@
+# Runtime state and confidential source material stay out of Git history.
+inbox/
+archive/sources/
+archive/extracted/
+state/
+logs/
+staging/
+fixtures/out/
+.venv/
+__pycache__/
+*.pyc
+.env

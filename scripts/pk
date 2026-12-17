@@ -1,0 +1,25 @@
+#!/bin/sh
+# pk — entry point. Resolves the project root and a Python interpreter that
+# has the runtime dependencies, then execs pk_cli.py.
+#
+# Interpreter resolution order (M1 spec §11, decision D7):
+#   1. $PK_PYTHON
+#   2. $ROOT/.venv/bin/python      (development convenience, repo-local)
+#   3. /opt/pk/.venv/bin/python    (production image, deps baked in)
+#   4. python3                     (host fallback; needs PyYAML + pypdf)
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+ROOT=${PK_ROOT:-$(dirname "$SCRIPT_DIR")}
+
+if [ -z "${PK_PYTHON:-}" ]; then
+    if [ -x "$ROOT/.venv/bin/python" ]; then
+        PK_PYTHON="$ROOT/.venv/bin/python"
+    elif [ -x /opt/pk/.venv/bin/python ]; then
+        PK_PYTHON=/opt/pk/.venv/bin/python
+    else
+        PK_PYTHON=python3
+    fi
+fi
+
+exec "$PK_PYTHON" "$SCRIPT_DIR/pk_cli.py" "$@"

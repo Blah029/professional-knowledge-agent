@@ -1,0 +1,39 @@
+# Professional Knowledge System — production pipeline container.
+#
+# Usage (manual trigger only — no scheduler, per spec):
+#   docker compose run --rm pk            # process the inbox
+#   docker compose run --rm pk process --dry-run
+#   docker compose run --rm pk status
+#
+# Secrets and path overrides come from a gitignored .env file (see .env.example).
+services:
+  pk:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pk-processor:latest
+    container_name: pk-processor
+    # One-shot container: no restart policy.
+    restart: "no"
+    volumes:
+      # Project repository (host path D2). Inbox, archive, state and knowledge
+      # all live inside this directory.
+      - ${PK_PROJECT_DIR:-$HOME/Documents/github/professional-knowledge-agent}:${PK_ROOT:-/workspace}
+      # Shared Pi agent configuration (models.json, provider settings).
+      # Required from Milestone 2 onward for analysis tasks.
+      - ${PK_PI_AGENT_DIR:-$HOME/.pi/agent}:/root/.pi/agent
+    environment:
+      PK_ROOT: ${PK_ROOT:-/workspace}
+      # Host-reachable service endpoints (verified on this host).
+      PK_LLAMA_BASE_URL: ${PK_LLAMA_BASE_URL:-http://host.docker.internal:8080/v1}
+      PK_CTXPACT_BASE_URL: ${PK_CTXPACT_BASE_URL:-http://host.docker.internal:8000/v1}
+      ANYTHINGLLM_BASE_URL: ${ANYTHINGLLM_BASE_URL:-http://host.docker.internal:3001}
+      ANYTHINGLLM_API_KEY: ${ANYTHINGLLM_API_KEY:-}
+    env_file:
+      - path: .env
+        required: false
+    extra_hosts:
+      # Reach host services (llama.cpp, ctxpact, AnythingLLM, qdrant) from any
+      # docker network.
+      - "host.docker.internal:host-gateway"
+    working_dir: /workspace
